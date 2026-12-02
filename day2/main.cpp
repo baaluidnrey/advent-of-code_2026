@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <algorithm>    // to be able to use find, it seems that it still uses c++11... 
 
 using namespace std;
 
@@ -10,8 +11,8 @@ int main(int argc, char *argv[])
     // puzzle parameters
     char initial_waypoint = 'r';
     string program = "obbvb";
-    string str;
-    int current_pos, founded_pos, res;
+    vector<char> waypoints;
+    int res;
 
     // runtime options
     bool test(false), debug(false), part2(false);
@@ -34,31 +35,37 @@ int main(int argc, char *argv[])
     }
 
     // read input and put the content in the data structure
-    getline(f, str);
-    f.close();
+    char c;
+    while (f.get(c)) {
+        if (c!='\n') waypoints.push_back(c);
+    }
 
-    // go to first waypoint
-    current_pos = 0;
-    founded_pos = 0;
-    founded_pos = str.find(initial_waypoint);
-    if (founded_pos==string::npos) {
+    // print data for debug
+    if (debug) {
+        for (auto waypoint : waypoints) cout << waypoint;
+        cout << endl;
+    }
+
+    // go to first waypoint    
+    auto current_pos = find(waypoints.begin(), waypoints.end(), initial_waypoint);
+    if (current_pos == waypoints.end()) {
         cerr << "Error finding the first waypoint";
         return -1;
     }
-    else current_pos = founded_pos;
-
+    if (debug) cout << "starting from position """ << distance(waypoints.begin(), current_pos) << endl;
+    
     // search for waypoints of the program
     res = 0;
     for (int i = 0; i < program.length(); i++) {
-        founded_pos = str.find(program[i], current_pos+1);
-        if (founded_pos==string::npos) {
+        auto it = find(current_pos+1, waypoints.end(), program[i]);
+        if (it == waypoints.end()) {
             cerr << "Error finding the waypoint";
             return -1;
         }
         else {
-            res += (founded_pos-current_pos);
-            if (debug) cout << "found """ << program[i] << " at position " << founded_pos << ", travel: " << founded_pos-current_pos << endl;
-            current_pos = founded_pos;
+            res += distance(current_pos, it);
+            if (debug) cout << "found """ << program[i] << " at position " << distance(waypoints.begin(), it) << ", travel: " << distance(current_pos, it) << endl;
+            current_pos = it;
         }
     }
     cout << "--> res = " << res << endl;

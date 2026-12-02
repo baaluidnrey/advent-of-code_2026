@@ -10,8 +10,8 @@ target=main
 cd $day
 
 # build
-g++ -std=c++20 -c $src
-g++ -std=c++20 -o $target $src
+g++ -Wall -std=gnu++23 -c $src
+g++ -Wall -std=gnu++23 -o $target $src
 
 # run
 ./$target $runtime_options
