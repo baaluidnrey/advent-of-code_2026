@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
     int id, min, max, res;
 
     // runtime options
-    bool test, debug, part2 = false;
+    bool test(false), debug(false), part2(false);
     for (int i = 0; i < argc; i++){
     if (string(argv[i]) == "--test") test = true;
     else if (string(argv[i]) == "--debug") debug = true;
@@ -51,9 +51,15 @@ int main(int argc, char *argv[])
     for (int i=0; i<3; i++){
         min = 2147483647;
         max = 0;
-        for (auto const& [key, val] : ids) {
-            if (!part2 && val > max) tie(id, max) = make_tuple(key, val);
-            if (part2 && val < min) tie(id, min) = make_tuple(key, val);
+        for (auto const& [key, val] : ids){
+            if (!part2 && val > max){
+                id = key;
+                max = val;
+            }
+            if (part2 && val < min) {
+                id = key;
+                min = val;
+            }
         }
         ids.erase(id);
         if (!part2) cout << id << ": " << max << endl;
@@ -62,5 +68,4 @@ int main(int argc, char *argv[])
     } // for (int i=0; i<3; i++)
     cout << "--> res = " << res << endl;
 
-    return 0;
 } // main
