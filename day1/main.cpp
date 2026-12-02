@@ -68,4 +68,5 @@ int main(int argc, char *argv[])
     } // for (int i=0; i<3; i++)
     cout << "--> res = " << res << endl;
 
+    return 0;
 } // main
