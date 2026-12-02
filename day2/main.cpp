@@ -56,7 +56,8 @@ int main(int argc, char *argv[])
     
     // search for waypoints of the program
     res = 0;
-    for (int i = 0; i < program.length(); i++) {
+    for (size_t i = 0; i < program.length(); i++) {
+        if (debug) cout << "Searching for next '" << program[i] << "'" << endl;
         auto it = find(current_pos+1, waypoints.end(), program[i]);
         if (it == waypoints.end()) {
             cerr << "Error finding the waypoint";
