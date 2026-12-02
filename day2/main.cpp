@@ -9,10 +9,9 @@ using namespace std;
 int main(int argc, char *argv[])
 {
     // puzzle parameters
-    char initial_waypoint = 'r';
-    string program = "obbvb";
-    vector<char> waypoints;
-    int res;
+    string waypoint_sequence = "roygbv";
+    vector<char> program;
+    int res = 0;
 
     // runtime options
     bool test(false), debug(false), part2(false);
@@ -37,39 +36,38 @@ int main(int argc, char *argv[])
     // read input and put the content in the data structure
     char c;
     while (f.get(c)) {
-        if (c!='\n') waypoints.push_back(c);
+        if (c!='\n') program.push_back(c);
     }
 
     // print data for debug
     if (debug) {
-        for (auto waypoint : waypoints) cout << waypoint;
+        cout << "program: ";
+        for (auto p : program) cout << p;
         cout << endl;
     }
 
-    // go to first waypoint    
-    auto current_pos = find(waypoints.begin(), waypoints.end(), initial_waypoint);
-    if (current_pos == waypoints.end()) {
-        cerr << "Error finding the first waypoint";
-        return -1;
-    }
-    if (debug) cout << "starting from position """ << distance(waypoints.begin(), current_pos) << endl;
-    
-    // search for waypoints of the program
+    // look for the next char from the program in the waypoints sequence
+    size_t pos = 0;
+    string new_sequence;
     res = 0;
-    for (size_t i = 0; i < program.length(); i++) {
-        if (debug) cout << "Searching for next '" << program[i] << "'" << endl;
-        auto it = find(current_pos+1, waypoints.end(), program[i]);
-        if (it == waypoints.end()) {
-            cerr << "Error finding the waypoint";
-            return -1;
-        }
-        else {
-            res += distance(current_pos, it);
-            if (debug) cout << "found """ << program[i] << " at position " << distance(waypoints.begin(), it) << ", travel: " << distance(current_pos, it) << endl;
-            current_pos = it;
-        }
+    for (size_t i = 0; i < program.size(); i++) {
+
+        if (debug) cout << "waypoint_sequence: " << waypoint_sequence << endl;
+
+        // get position
+        pos = waypoint_sequence.find(program[i]);
+        if (pos==0) pos += waypoint_sequence.length(); // if it the first char, it meens that we need to travel a full sequence
+        if (debug) cout << "Found " << program[i] << " at position " << pos << endl;
+
+        // sequence permutation
+        new_sequence = waypoint_sequence.substr(pos, waypoint_sequence.length());
+        new_sequence += waypoint_sequence.substr(0, pos);
+        waypoint_sequence = new_sequence;
+
+        // update res
+        res += pos;
     }
     cout << "--> res = " << res << endl;
 
     return 0;
-} // main
+}
