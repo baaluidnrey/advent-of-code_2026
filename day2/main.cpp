@@ -1,10 +1,9 @@
-#include <cstddef>
 #include <iostream>
 #include <fstream>
 #include <string>
 #include <vector>
 #include <unordered_map>
-#include <algorithm>    // to be able to use find, it seems that it still uses c++11... 
+// #include <algorithm>    // to be able to use find, it seems that it still uses c++11... 
 
 using namespace std;
 
