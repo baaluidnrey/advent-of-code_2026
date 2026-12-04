@@ -8,6 +8,11 @@
 
 using namespace std;
 
+struct tree_struct {
+    int x;
+    int y;
+};
+
 int main(int argc, char *argv[])
 {
     // puzzle parameters
@@ -100,6 +105,21 @@ int main(int argc, char *argv[])
             }
         }
     }
+
+    // part. 2 : I need to change the data structure
+    set<tree_struct> forest_part2;
+    tree_struct tree;
+    for (size_t y = 0; y < nb_rows; y++) {
+        for (auto x : forest[y]) {
+            tree.x = x;
+            tree.y = y;
+            // forest_part2.insert(tree);
+        }
+    }
+
+
+
+
     cout << "--> res = " << res << endl;
     return 0;
 }
