@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
                     y2 = y1 + (x2 - x1);
                     if (y2 < nb_rows && forest[y2].contains(x1) && forest[y2].contains(x2)) {
                         res++;
-                        if (debug) cout << "res = " << res << ", found the square (" << x1 << ", " << y1 << "), (" << x2 << ", " << y2 << ")" << endl;
+                        if (debug) cout << "res = " << res << ", found the straight square (" << x1 << ", " << y1 << "), (" << x2 << ", " << y2 << ")" << endl;
                     }
                     advance(right_tree, 1);
                 }
@@ -106,20 +106,40 @@ int main(int argc, char *argv[])
         }
     }
 
-    // part. 2 : I need to change the data structure
-    set<tree_struct> forest_part2;
-    tree_struct tree;
-    for (size_t y = 0; y < nb_rows; y++) {
-        for (auto x : forest[y]) {
-            tree.x = x;
-            tree.y = y;
-            // forest_part2.insert(tree);
+    // part.2 find also the rotated squares
+    // same method but looking at the right of current tree on all rows
+    // (x1, y1) is the hypothetical up-left tree and (x2, y2) is the hypothetical up-right tree
+    if (part2) {
+        for (size_t y1 = 0; y1 < nb_rows-1; y1++) {
+            trees_in_row = forest[y1];
+            for (auto x1 : trees_in_row) { // up-left tree
+                
+                for (size_t y2 = 0; y2 < nb_rows; y2++) {
+                    for (auto x2 : forest[y2]) { // up-right tree
+                        auto dx = x2 - x1;
+                        auto dy = y2 - y1;
+                        
+                        // we need to check if :
+                        // 1. up-right tree is at the right of the left-tree (dx>0)
+                        // 2. the two other corners of the square are in the range of the forest
+                        // 3. there are trees at these corners
+                        if (    dx > 0
+                            &&  x1-dy >= 0 && y1+dx < nb_rows &&  y2+dx < nb_rows
+                            &&  forest[y1+dx].contains(x1-dy) && forest[y2+dx].contains(x2-dy)
+                        ) {
+                            res++;
+                            if (debug) {
+                                cout << "res = " << res << ", found the rotated square : ";
+                                cout << "(" << x1 << ", " << y1 << "), (" << x2 << ", " << y2 << "), ";
+                                cout << "(" << x1-dy << ", " << y1+dx << "), (" << x2-dy << ", " << y2+dx << ")";
+                                cout << endl;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-
-
-
-
     cout << "--> res = " << res << endl;
     return 0;
 }
