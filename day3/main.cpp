@@ -110,11 +110,11 @@ int main(int argc, char *argv[])
     // same method but looking at the right of current tree on all rows
     // (x1, y1) is the hypothetical up-left tree and (x2, y2) is the hypothetical up-right tree
     if (part2) {
-        for (size_t y1 = 0; y1 < nb_rows-1; y1++) {
+        for (int y1 = 0; y1 < nb_rows-1; y1++) {
             trees_in_row = forest[y1];
             for (auto x1 : trees_in_row) { // up-left tree
                 
-                for (size_t y2 = 0; y2 < nb_rows; y2++) {
+                for (int y2 = 0; y2 < nb_rows; y2++) {
                     for (auto x2 : forest[y2]) { // up-right tree
                         auto dx = x2 - x1;
                         auto dy = y2 - y1;
@@ -124,22 +124,25 @@ int main(int argc, char *argv[])
                         // 2. the two other corners of the square are in the range of the forest
                         // 3. there are trees at these corners
                         if (    dx > 0
-                            &&  x1-dy >= 0 && y1+dx < nb_rows &&  y2+dx < nb_rows
-                            &&  forest[y1+dx].contains(x1-dy) && forest[y2+dx].contains(x2-dy)
+                            &&  x1-dy >= 0 && x1-dy < nb_cols
+                            &&  x2-dy >= 0 && x2-dy < nb_cols
+                            &&  y1+dx >= 0 && y1+dx < nb_rows
+                            &&  y2+dx >= 0 && y2+dx < nb_rows
                         ) {
-                            res++;
-                            if (debug) {
-                                cout << "res = " << res << ", found the rotated square : ";
-                                cout << "(" << x1 << ", " << y1 << "), (" << x2 << ", " << y2 << "), ";
-                                cout << "(" << x1-dy << ", " << y1+dx << "), (" << x2-dy << ", " << y2+dx << ")";
-                                cout << endl;
-                            }
+                            auto x3 = x1 - dy;
+                            auto y3 = y1 + dx;
+                            auto x4 = x2 - dy;
+                            auto y4 = y2 + dx;
+                            if (forest[y3].contains(x3) && forest[y4].contains(x4)) res++;
                         }
                     }
                 }
             }
         }
     }
-    cout << "--> res = " << res << endl;
+    // we need to divide by two because the squares have all been counted twice
+    // starting from top and bottom if straight
+    // starting from the two left corners if rotated
+    cout << "--> res = " << res/2 << endl;
     return 0;
 }
