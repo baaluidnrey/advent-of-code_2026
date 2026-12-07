@@ -8,11 +8,6 @@
 
 using namespace std;
 
-struct tree_struct {
-    int x;
-    int y;
-};
-
 int main(int argc, char *argv[])
 {
     // puzzle parameters
