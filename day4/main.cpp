@@ -4,30 +4,68 @@
 #include <vector>
 #include <set>
 #include <unordered_map>
+#include <cmath>
 // #include <algorithm>    // to be able to use find, it seems that it still uses c++11... 
 
 using namespace std;
 
 
-void sequence_combination(const vector<char> &available_chars, const int &nb_question_marks, vector<int> &combination_index) {
+void combinations(const int max_value, const int combination_length, vector<vector<int>> &combinations) {
 
+    int nb_combinations = pow(max_value, combination_length);
+    vector<int> combination;
+    for (size_t j = 0; j < combination_length; j++) combination.push_back(-1);     // initialisation
+
+    cout << "nb_combinations: " << nb_combinations << ", max_value: " << max_value << endl;
+    int i = 0;
     int k = 0;
-    // change the combination
-    combination_index[k]++;
-    // if the last index is max, find the index that has to be changed
-    if (combination_index[k]==available_chars.size())
-    {
-        combination_index[k]=0;
+    do {
+        combination[k]++;
+        // if the last index is max, find the index that has to be changed
+        if (combination[k]==max_value)
+        {
+            combination[k]=0;
+            do {k++;}
+            while (k < combination_length-1 && combination[k]==max_value);      // find the non-max value in ascending direction
+            combination[k]++;                                                   // increase it
+            do {k--; combination[k]=0;}                                         // put to zero the others values in descending direction
+            while (k > 0);
+        }
+        i++;
+        combinations.push_back(combination);
+    }
+    while (i < nb_combinations);
+}
 
-        cout << "combination : ";
-        for (auto index : combination_index) cout << index <<"; ";
-        cout << endl;
+void sequence_combinations(
+    const vector<char> &available_chars, 
+    const int &nb_question_marks, 
+    const string &sequence, 
+    const vector<int> &indexes, 
+    vector<string> &sequences
+)
+{
+    vector<vector<int>> all_combinations;
+    combinations(available_chars.size(), nb_question_marks, all_combinations);
 
-        do {k++;}
-        while (k < nb_question_marks-2 && combination_index[k]==available_chars.size()-1); // find the non-max value in ascending direction
-        combination_index[k]++;                                                     // increase it
-        do {k--; combination_index[k]=0;}                                           // put to zero the others values in descending direction
-        while (k > 0);
+    cout << "combinations: ";
+    for (auto combination : all_combinations) {
+        cout << "(";
+        for (auto val : combination) cout << val << ", " ;
+        cout << "); ";
+    }
+    cout << endl;
+
+    string tmp_sequence = sequence;
+    for (auto combination : all_combinations) {
+        for (size_t i = 0; i < nb_question_marks; i++) {
+            // cout << "char at position " << combination[i] << ": " << available_chars[combination[i]] << endl;
+            // cout << "should go to index " << indexes[i] << endl;
+            tmp_sequence[indexes[i]] = available_chars[combination[i]];
+            // tmp_sequence.replace(indexes[i], 1, available_chars[combination[i]]);
+            // cout << tmp_sequence << endl;
+            sequences.push_back(tmp_sequence);
+        }
     }
 }
 
@@ -36,10 +74,13 @@ int main(int argc, char *argv[])
 {
     // puzzle parameters
     vector<string> barcodes;
-    string str, sequence;
+    string str, barcode, sequence, new_sequence;
     vector<int> indexes;
     vector<char> available_chars = {'r', 'o', 'y', 'g', 'b', 'v'};
     vector<int> combination_index;
+    vector<string> question_mark_combinations;
+    int sequence_length = 1;
+    bool barcode_OK = true;
     int res = 0;
 
     // runtime options
@@ -76,9 +117,9 @@ int main(int argc, char *argv[])
 
     // look for the shortest sequence
     for (size_t i = 0; i < barcodes.size(); i++) {
-        int sequence_length = 1;
-        bool barcode_OK = false;
-        string barcode = barcodes[i];
+        sequence_length = 1;
+        barcode_OK = false;
+        barcode = barcodes[i];
 
         if (debug) cout << "--- barcode: " << barcode << endl;
 
@@ -87,7 +128,7 @@ int main(int argc, char *argv[])
             sequence = barcode.substr(0, sequence_length);
             if (debug) cout << sequence << " (l = " << sequence_length << ")" << endl;
 
-            // --- replace the '?' in the sequence ---
+            // --- replace the '?' in the sequence ...
             int nb_question_marks = 0;
             indexes.clear();
             for (size_t j = 0; j < sequence.length(); j++) {
@@ -103,38 +144,57 @@ int main(int argc, char *argv[])
                 cout << " )" << endl;
             }
 
-            // try all the combinations of the available chars
+            // ... with all the combinations of the available chars
+            question_mark_combinations.clear();
             if (nb_question_marks != 0) {
-                combination_index.clear();
-                for (size_t j = 0; j <= nb_question_marks-1; j++) combination_index.push_back(0);     // initialisation
-                sequence_combination(available_chars, nb_question_marks, combination_index);
-
-                for (size_t j = 0; j < combination_index.size(); j++) {
-                    sequence[indexes[j]] = available_chars[combination_index[j]]; 
-                }
-
-                // print updated sequence
-                if (debug) {
-                    cout << "combination : ";
-                    for (auto index : combination_index) cout << index <<"; ";
-                    cout << endl;
-                    cout << "new sequence : " << sequence << endl;
-                }
+                sequence_combinations(available_chars, nb_question_marks, sequence, indexes, question_mark_combinations);
             }
-            
+
+            else question_mark_combinations.push_back(sequence);
+
             // TO FINISH, we should select the chars from the barcode to get the shortest sequence
 
-
-            barcode_OK = true;
-            int j = 0;                          // index on the barcode
-            while (barcode_OK && j < barcode.size()) {
-                int k = j % sequence_length;    // modulo to pick the correct character in the sequence
-                barcode_OK = ((sequence[k] == barcode[j]) || (sequence[k] == '?'));
-                j++;
+            if (debug) {
+                cout << "all sequences: ";
+                for (auto new_sequence : question_mark_combinations) cout << " " << new_sequence << ",";
+                cout << endl;
             }
+
+            // --- then, try the combinations stopping when one is OK
+            int combination_index = 0;
+            int sequence_index = 0;     // index in the hypothetical sequence to print repeatedly the barcode
+            int barcode_index = 0;      // index in barcode to be printed
+
+            do {
+                new_sequence = question_mark_combinations[combination_index];
+                if (debug) cout << "test \"" << new_sequence << "\" on barcode \"" << barcode << "\"" << endl;
+
+                barcode_index = 0;
+                barcode_OK = true;
+                do {
+                    sequence_index = barcode_index % new_sequence.length();
+                    barcode_OK = ((new_sequence[sequence_index] == barcode[barcode_index]) || barcode[barcode_index] == '?');
+
+                    if (debug) cout << new_sequence[sequence_index] << " == " << barcode[barcode_index] << " ?" << endl;
+
+                    barcode_index++;
+                }
+                while (barcode_OK && barcode_index < barcode.size());
+
+                if (debug) cout << "--> barcode_OK: " << barcode_OK << endl;
+
+                // try next combination
+                combination_index++;
+            }
+            while (!barcode_OK && combination_index < question_mark_combinations.size());
+
+            // if no sequence with the current length has been found, increase its length
             sequence_length++;
         }
-        if (barcode_OK) res += (sequence_length-1);
+        if (barcode_OK) {
+            res += (sequence_length-1);
+            if (debug) cout << "--> res = " << res << " --------------------" << endl;
+        }
     }
 
     cout << "--> res = " << res << endl;
