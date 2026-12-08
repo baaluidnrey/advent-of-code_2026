@@ -14,27 +14,35 @@ void combinations(const int max_value, const int combination_length, vector<vect
 
     int nb_combinations = pow(max_value, combination_length);
     vector<int> combination;
-    for (size_t j = 0; j < combination_length; j++) combination.push_back(-1);     // initialisation
+    for (size_t j = 0; j < combination_length; j++) combination.push_back(0);     // initialisation
+    combinations.push_back(combination);    // add initial combination
 
     cout << "nb_combinations: " << nb_combinations << ", max_value: " << max_value << endl;
+
     int i = 0;
     int k = 0;
     do {
         combination[k]++;
+        for (auto val : combination) cout << val << ", ";
+        cout << endl;
+
         // if the last index is max, find the index that has to be changed
         if (combination[k]==max_value)
         {
             combination[k]=0;
             do {k++;}
-            while (k < combination_length-1 && combination[k]==max_value);      // find the non-max value in ascending direction
+            while (k < combination_length-1 && combination[k]==max_value-1);    // find the non-max value in ascending direction
             combination[k]++;                                                   // increase it
             do {k--; combination[k]=0;}                                         // put to zero the others values in descending direction
             while (k > 0);
         }
         i++;
         combinations.push_back(combination);
+        cout << "(i: " << i << "/" << nb_combinations-1 << ") ";
+        for (auto val : combination) cout << val << ", ";
+        cout << endl;
     }
-    while (i < nb_combinations);
+    while (i < nb_combinations-1);
 }
 
 void sequence_combinations(
