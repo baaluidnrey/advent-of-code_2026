@@ -17,15 +17,10 @@ void combinations(const int max_value, const int combination_length, vector<vect
     for (size_t j = 0; j < combination_length; j++) combination.push_back(0);     // initialisation
     combinations.push_back(combination);    // add initial combination
 
-    cout << "nb_combinations: " << nb_combinations << ", max_value: " << max_value << endl;
-
     int i = 0;
     int k = 0;
     do {
         combination[k]++;
-        for (auto val : combination) cout << val << ", ";
-        cout << endl;
-
         // if the last index is max, find the index that has to be changed
         if (combination[k]==max_value)
         {
@@ -38,9 +33,6 @@ void combinations(const int max_value, const int combination_length, vector<vect
         }
         i++;
         combinations.push_back(combination);
-        cout << "(i: " << i << "/" << nb_combinations-1 << ") ";
-        for (auto val : combination) cout << val << ", ";
-        cout << endl;
     }
     while (i < nb_combinations-1);
 }
@@ -56,24 +48,12 @@ void sequence_combinations(
     vector<vector<int>> all_combinations;
     combinations(available_chars.size(), nb_question_marks, all_combinations);
 
-    cout << "combinations: ";
-    for (auto combination : all_combinations) {
-        cout << "(";
-        for (auto val : combination) cout << val << ", " ;
-        cout << "); ";
-    }
-    cout << endl;
-
     string tmp_sequence = sequence;
     for (auto combination : all_combinations) {
         for (size_t i = 0; i < nb_question_marks; i++) {
-            // cout << "char at position " << combination[i] << ": " << available_chars[combination[i]] << endl;
-            // cout << "should go to index " << indexes[i] << endl;
             tmp_sequence[indexes[i]] = available_chars[combination[i]];
-            // tmp_sequence.replace(indexes[i], 1, available_chars[combination[i]]);
-            // cout << tmp_sequence << endl;
-            sequences.push_back(tmp_sequence);
         }
+        sequences.push_back(tmp_sequence);
     }
 }
 
@@ -89,7 +69,7 @@ int main(int argc, char *argv[])
     vector<string> question_mark_combinations;
     int sequence_length = 1;
     bool barcode_OK = true;
-    int res = 0;
+    long int res = 0;
 
     // runtime options
     bool test(false), debug(false), part2(false);
@@ -199,10 +179,9 @@ int main(int argc, char *argv[])
             // if no sequence with the current length has been found, increase its length
             sequence_length++;
         }
-        if (barcode_OK) {
-            res += (sequence_length-1);
-            if (debug) cout << "--> res = " << res << " --------------------" << endl;
-        }
+        if (barcode_OK) res += (sequence_length-1);
+        else res += barcode.length();
+        cout << "--> res = " << res << " --------------------" << endl;
     }
 
     cout << "--> res = " << res << endl;
